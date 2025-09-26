@@ -1,0 +1,21 @@
+Arquivo_CF,Linha,Classe/Método_Java,Endpoint,Componente_React
+FuelDesbloqLoteForm.cfm,1-160,FuelDesbloqLoteController.listarPorClienteETipoCartao,/api/fuel-desbloq-lotes,FuelDesbloqLoteForm.tsx
+FuelDesbloqLoteForm.cfm,JS confirmDesbloquearTodos,FuelDesbloqLoteController (POST/PUT futuro),/api/fuel-desbloq-lotes/{id}/desbloquear,FuelDesbloqLoteForm.tsx (handleDesbloquearTodos)
+FuelDesbloqLoteForm.cfm,JS handleClickVisualizacaoCartao,FuelDesbloqLoteController.buscarPorId,/api/fuel-desbloq-lotes/{id},FuelDesbloqLoteForm.tsx (handleVisualizacaoCartao)
+FuelDesbloqLoteLista.cfm,1-120,FuelDesbloqLoteController.buscarPorId (mock cartões),/api/fuel-desbloq-lotes/{id},FuelDesbloqLoteLista.tsx
+FuelDesbloqLoteLista.cfm,JS submitForm,FuelDesbloqLoteController (POST/PUT futuro),/api/fuel-desbloq-lotes/{id}/desbloquear,FuelDesbloqLoteLista.tsx (handleSubmit)
+FuelDesbloqLoteLista.cfm,JS Detail,N/A,N/A,FuelDesbloqLoteLista.tsx (handleDetail)
+FuelDesbloqLoteOk.cfm,1-80,FuelDesbloqLoteController (POST/PUT futuro),/api/fuel-desbloq-lotes/{id}/desbloquear,FuelDesbloqLoteOk.tsx
+FuelDesbloqLoteOk.cfm,Exibição de cartões desbloqueados,N/A,N/A,FuelDesbloqLoteOk.tsx
+backend/src/main/java/com/example/fueldesbloq/controller/FuelDesbloqLoteController.java,1-100,FuelDesbloqLoteController (REST),/api/fuel-desbloq-lotes,FuelDesbloqLoteForm.tsx, FuelDesbloqLoteLista.tsx, FuelDesbloqLoteOk.tsx
+backend/src/main/java/com/example/fueldesbloq/service/FuelDesbloqLoteService.java,1-100,FuelDesbloqLoteService,N/A,N/A
+backend/src/main/java/com/example/fueldesbloq/repository/FuelDesbloqLoteRepository.java,1-50,FuelDesbloqLoteRepository,N/A,N/A
+backend/src/main/java/com/example/fueldesbloq/model/FuelDesbloqLote.java,1-80,FuelDesbloqLote,N/A,N/A
+backend/src/main/java/com/example/fueldesbloq/exception/GlobalExceptionHandler.java,1-100,GlobalExceptionHandler,N/A,N/A
+backend/src/main/resources/db/migration/V1__init.sql,1-100,N/A,N/A,N/A
+frontend/src/pages/FuelDesbloqLoteForm.tsx,1-100,N/A,/api/fuel-desbloq-lotes,FuelDesbloqLoteForm.tsx
+frontend/src/pages/FuelDesbloqLoteLista.tsx,1-100,N/A,/api/fuel-desbloq-lotes/{id},FuelDesbloqLoteLista.tsx
+frontend/src/pages/FuelDesbloqLoteOk.tsx,1-100,N/A,N/A,FuelDesbloqLoteOk.tsx
+frontend/src/api/fuelDesbloqLoteApi.ts,1-100,N/A,/api/fuel-desbloq-lotes,FuelDesbloqLoteApi
+docs/openapi.yaml,1-100,N/A,/api/fuel-desbloq-lotes,OpenAPI/Swagger
+docs/Projeto.md,1-100,N/A,N/A,N/A

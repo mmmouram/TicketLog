@@ -1,0 +1,227 @@
+openapi: 3.0.3
+info:
+  title: FuelDesbloq API
+  description: |
+    API REST para desbloqueio de lote de cartões (modernização CFML → Java 21 + Spring Boot 3 + React 18).
+    - Backend: Java 21, Spring Boot 3, JPA/Hibernate, JWT (opcional)
+    - Frontend: React 18 + TypeScript (Vite)
+    - Banco de dados: PostgreSQL (padrão, adaptável para MySQL/SQLServer/Oracle)
+    - Deploy: Docker (docker-compose), pronto para cloud/on-prem
+    - Documentação: OpenAPI 3.0, Swagger UI
+  version: "1.0.0"
+  contact:
+    name: Equipe Modernização
+    email: dev@empresa.com
+
+servers:
+  - url: http://localhost:8080
+    description: Local backend (dev)
+  - url: /api
+    description: Proxy frontend
+
+tags:
+  - name: FuelDesbloqLote
+    description: Operações de desbloqueio de lote de cartões
+
+paths:
+  /api/fuel-desbloq-lotes:
+    get:
+      tags: [FuelDesbloqLote]
+      summary: Lista lotes de cartões para desbloqueio
+      description: Lista todos os lotes de um cliente e tipo de cartão, ou todos se não informado.
+      parameters:
+        - in: query
+          name: cdCliente
+          schema:
+            type: integer
+          required: false
+          description: Código do cliente
+        - in: query
+          name: cdTipoCartao
+          schema:
+            type: integer
+          required: false
+          description: Código do tipo de cartão
+      responses:
+        '200':
+          description: Lista de lotes encontrados
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FuelDesbloqLote'
+    post:
+      tags: [FuelDesbloqLote]
+      summary: Cria um novo lote de cartões
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FuelDesbloqLote'
+      responses:
+        '201':
+          description: Lote criado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FuelDesbloqLote'
+        '400':
+          description: Erro de validação
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/fuel-desbloq-lotes/{id}:
+    get:
+      tags: [FuelDesbloqLote]
+      summary: Busca um lote pelo ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Lote encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FuelDesbloqLote'
+        '404':
+          description: Lote não encontrado
+    put:
+      tags: [FuelDesbloqLote]
+      summary: Atualiza um lote existente
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FuelDesbloqLote'
+      responses:
+        '200':
+          description: Lote atualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FuelDesbloqLote'
+        '400':
+          description: Erro de validação
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Lote não encontrado
+    delete:
+      tags: [FuelDesbloqLote]
+      summary: Remove um lote pelo ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Lote removido com sucesso
+        '404':
+          description: Lote não encontrado
+
+components:
+  schemas:
+    FuelDesbloqLote:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+          example: 1
+        cdCliente:
+          type: integer
+          example: 1
+        cdTipoCartao:
+          type: integer
+          example: 1
+        dtCadastro:
+          type: string
+          format: date-time
+          example: "2024-06-01T10:00:00"
+        dtFinalizacao:
+          type: string
+          format: date-time
+          nullable: true
+          example: "2024-06-02T12:00:00"
+        nrQuantidadeCartao:
+          type: integer
+          example: 2
+        nrDesbloqueados:
+          type: integer
+          example: 0
+        nrCartUsuCanc:
+          type: integer
+          example: 0
+      required:
+        - cdCliente
+        - cdTipoCartao
+        - dtCadastro
+        - nrQuantidadeCartao
+        - nrDesbloqueados
+        - nrCartUsuCanc
+
+    ErrorResponse:
+      type: object
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+        status:
+          type: integer
+        error:
+          type: string
+        message:
+          type: string
+        path:
+          type: string
+        fieldErrors:
+          type: array
+          items:
+            type: object
+            properties:
+              field:
+                type: string
+              message:
+                type: string
+        violations:
+          type: array
+          items:
+            type: object
+            properties:
+              property:
+                type: string
+              message:
+                type: string
+
+externalDocs:
+  description: Documentação do Projeto e Mapeamento CF → Java/React
+  url: ./Projeto.md
+
+x-modernizacao:
+  origem_cf: "<URL>"
+  banco: "<PostgreSQL/MySQL/SQLServer/Oracle>"
+  integracoes: "<HTTP/filas/jobs/email/arquivos>"
+  ambiente: "<Docker/K8s> em <AWS/Azure/GCP/On-prem>"
+  objetivo: "Entregar código executável equivalente ao legado, com testes básicos, contêiner e documentação mínima."
+  docs:
+    projeto: "./Projeto.md"
+    mapeamento: "./Mapeamento_CF-para-Java-React.csv"

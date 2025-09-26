@@ -1,0 +1,54 @@
+# Dockerfile.frontend
+# Frontend: React 18 + TypeScript (Vite)
+# Modernização CFML → React 18 + Vite + TypeScript
+# Builda o frontend para rodar em ambiente Docker/K8s (dev/prod)
+
+# Etapa 1: Build da aplicação React (Vite)
+FROM node:20.12.2-alpine AS builder
+
+WORKDIR /app
+
+# Copia package.json e package-lock.json/yarn.lock para instalar dependências
+COPY frontend/package.json frontend/package-lock.json* frontend/yarn.lock* ./
+
+# Instala dependências (preferencialmente via npm, mas suporta yarn)
+RUN if [ -f package-lock.json ]; then npm ci; elif [ -f yarn.lock ]; then yarn install --frozen-lockfile; else npm install; fi
+
+# Copia o restante do código-fonte do frontend
+COPY frontend/ .
+
+# Builda o projeto para produção (gera arquivos estáticos em /app/dist)
+RUN npm run build
+
+# Etapa 2: Imagem final para servir os arquivos estáticos (usando nginx)
+FROM nginx:1.25-alpine
+
+# Remove a configuração padrão do nginx
+RUN rm -f /etc/nginx/conf.d/default.conf
+
+# Adiciona configuração customizada para SPA (React Router)
+COPY ops/nginx.frontend.conf /etc/nginx/conf.d/frontend.conf
+
+# Copia os arquivos estáticos do build do frontend
+COPY --from=builder /app/dist /usr/share/nginx/html
+
+# Expor a porta padrão do nginx
+EXPOSE 80
+
+# Variáveis de ambiente para configuração (podem ser sobrescritas via docker-compose/env)
+ENV NODE_ENV=production
+
+# Comando de inicialização (default do nginx)
+CMD ["nginx", "-g", "daemon off;"]
+
+# Documentação:
+# - /docs/Projeto.md
+# - /docs/openapi.yaml
+# - /docs/Mapeamento_CF-para-Java-React.csv
+
+# Repositório CF (origem): <URL>
+# Banco de dados: <PostgreSQL/MySQL/SQLServer/Oracle>
+# Integrações externas: <HTTP/filas/jobs/email/arquivos>
+# Ambiente de deploy: <Docker/K8s> em <AWS/Azure/GCP/On-prem>
+
+# Fim do Dockerfile.frontend

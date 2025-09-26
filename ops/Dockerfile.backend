@@ -1,0 +1,51 @@
+# Dockerfile.backend
+# Backend: Java 21 + Spring Boot 3 (REST, JPA/Hibernate)
+# Modernização CFML → Java 21 + Spring Boot 3
+# Builda o backend para rodar em ambiente Docker/K8s (dev/prod)
+
+# Etapa 1: Build da aplicação Java (usando Maven)
+FROM maven:3.9.7-eclipse-temurin-21 AS builder
+
+WORKDIR /app
+
+# Copia o projeto para o container de build
+COPY backend/pom.xml backend/pom.xml
+COPY backend/src backend/src
+
+# Baixa dependências e compila o projeto (gera o .jar)
+RUN mvn -f backend/pom.xml clean package -DskipTests
+
+# Etapa 2: Imagem final para rodar o Spring Boot (Java 21)
+FROM eclipse-temurin:21-jre
+
+ENV TZ=America/Sao_Paulo
+ENV JAVA_OPTS=""
+
+WORKDIR /app
+
+# Copia o .jar gerado na etapa de build
+COPY --from=builder /app/backend/target/fueldesbloq-*.jar app.jar
+
+# Expor a porta padrão do Spring Boot
+EXPOSE 8080
+
+# Variáveis de ambiente para configuração (podem ser sobrescritas via docker-compose/env)
+ENV SPRING_PROFILES_ACTIVE=prod
+
+# Comando de inicialização
+ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar app.jar"]
+
+# Dica: Para desenvolvimento, use SPRING_PROFILES_ACTIVE=dev e mapeie application.yml
+# Para produção, configure variáveis de ambiente (DB, JWT, etc) via docker-compose ou K8s
+
+# Documentação:
+# - /docs/Projeto.md
+# - /docs/openapi.yaml
+# - /docs/Mapeamento_CF-para-Java-React.csv
+
+# Repositório CF (origem): <URL>
+# Banco de dados: <PostgreSQL/MySQL/SQLServer/Oracle>
+# Integrações externas: <HTTP/filas/jobs/email/arquivos>
+# Ambiente de deploy: <Docker/K8s> em <AWS/Azure/GCP/On-prem>
+
+# Fim do Dockerfile.backend

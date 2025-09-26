@@ -1,0 +1,149 @@
+spring:
+  application:
+    name: fueldesbloq-backend
+
+  profiles:
+    active: dev
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/fueldesbloq
+    username: fueldesbloq
+    password: fueldesbloq
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      idle-timeout: 60000
+      pool-name: HikariFueldesbloq
+
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+    open-in-view: false
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+
+  jackson:
+    serialization:
+      indent_output: true
+
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 20MB
+
+  mail:
+    host: smtp.example.com
+    port: 587
+    username: user@example.com
+    password: secret
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+server:
+  port: 8080
+  error:
+    include-message: always
+    include-binding-errors: always
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    root: INFO
+    org.springframework.web: INFO
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+
+jwt:
+  secret: "change_this_secret_for_production"
+  expiration: 3600 # seconds
+
+---
+spring:
+  config:
+    activate:
+      on-profile: test
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/fueldesbloq_test
+    username: fueldesbloq
+    password: fueldesbloq
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: false
+
+  flyway:
+    enabled: false
+
+server:
+  port: 18080
+
+logging:
+  level:
+    root: WARN
+
+jwt:
+  secret: "test_secret"
+  expiration: 3600
+
+---
+spring:
+  config:
+    activate:
+      on-profile: prod
+
+  datasource:
+    url: jdbc:postgresql://db:5432/fueldesbloq
+    username: fueldesbloq
+    password: fueldesbloq
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: false
+
+  flyway:
+    enabled: true
+
+server:
+  port: 8080
+
+logging:
+  level:
+    root: INFO
+
+jwt:
+  secret: "${JWT_SECRET:change_this_secret_for_production}"
+  expiration: 3600
+
+---
+# Hypotheses
+# - JWT auth enabled by default. If legacy had no auth, disable security in SecurityConfig and mark as hypothesis in docs.
+
+# External integrations (HTTP, email, jobs, files) are configured via Spring Boot properties or @Scheduled/@Async as needed.
+
+# For Docker/K8s, use environment variables to override DB/JWT/mail configs in production.

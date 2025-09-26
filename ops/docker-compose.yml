@@ -1,0 +1,86 @@
+version: '3.9'
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: fueldesbloq-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: fueldesbloq
+      POSTGRES_USER: fueldesbloq
+      POSTGRES_PASSWORD: fueldesbloq
+      TZ: America/Sao_Paulo
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fueldesbloq"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ..
+      dockerfile: ops/Dockerfile.backend
+    container_name: fueldesbloq-backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/fueldesbloq
+      SPRING_DATASOURCE_USERNAME: fueldesbloq
+      SPRING_DATASOURCE_PASSWORD: fueldesbloq
+      TZ: America/Sao_Paulo
+      # JWT_SECRET: "change_this_secret_for_production"
+      # Outras variáveis podem ser definidas conforme necessário
+    ports:
+      - "8080:8080"
+    volumes:
+      - ../backend/src/main/resources/application.yml:/app/application.yml:ro
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  frontend:
+    build:
+      context: ..
+      dockerfile: ops/Dockerfile.frontend
+    container_name: fueldesbloq-frontend
+    depends_on:
+      - backend
+    environment:
+      NODE_ENV: production
+      # Variáveis customizadas podem ser adicionadas aqui
+    ports:
+      - "5173:80"
+    # Nenhum volume necessário em produção; para dev, pode mapear ./frontend/src
+
+volumes:
+  db_data:
+
+networks:
+  default:
+    name: fueldesbloq-net
+
+# Documentação:
+# - /docs/Projeto.md
+# - /docs/openapi.yaml
+# - /docs/Mapeamento_CF-para-Java-React.csv
+
+# Repositório CF (origem): <URL>
+# Banco de dados: <PostgreSQL/MySQL/SQLServer/Oracle>
+# Integrações externas: <HTTP/filas/jobs/email/arquivos>
+# Ambiente de deploy: <Docker/K8s> em <AWS/Azure/GCP/On-prem>
+# Objetivo: Entregar código executável equivalente ao legado, com testes básicos, contêiner e documentação mínima.
+
+# Para subir o ambiente local:
+#   docker-compose -f ops/docker-compose.yml up --build
+
+# Para produção, ajuste variáveis de ambiente e volumes conforme necessário.
+
+# Fim do docker-compose.yml
